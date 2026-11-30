@@ -1,0 +1,326 @@
+\documentclass[10pt,a4paper]{article}
+
+% --- PACKAGES DE BASE & TYPOGRAPHIE ---
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- MISE EN PAGE & MARGES (Calibré pour 4 pages strictes) ---
+\usepackage[a4paper, margin=1.45cm, top=1.6cm, bottom=1.6cm, footskip=0.6cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+% --- COULEURS & LIENS ---
+\usepackage{xcolor}
+\definecolor{navyblue}{RGB}{15, 45, 95}
+\definecolor{darkslate}{RGB}{50, 60, 75}
+\definecolor{lightgray}{RGB}{245, 247, 250}
+\definecolor{bordergray}{RGB}{210, 215, 225}
+\usepackage[hidelinks, colorlinks=true, allcolors=navyblue]{hyperref}
+
+% --- TABLEAUX & MATHÉMATIQUES ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath, amssymb}
+
+% --- SCHÉMAS TIKZ ---
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+
+% --- PARAMÉTRAGE DU STYLE & COMPACITÉ ---
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlist{nosep, leftmargin=1.4em, itemsep=1.5pt}
+
+\titlespacing*{\section}{0pt}{5pt plus 1pt minus 1pt}{2.5pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{3.5pt plus 1pt minus 1pt}{1.5pt plus 1pt minus 1pt}
+
+\titleformat{\section}{\color{navyblue}\large\bfseries}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\color{darkslate}\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+% --- EN-TÊTE ET PIED DE PAGE ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{darkslate}\textbf{Cahier des Charges Prévisionnel} -- Détection d'Anomalies QoS 4G/5G}
+\fancyhead[R]{\small\color{darkslate}PFE / Projet d'Ingénierie Télécoms}
+\fancyfoot[L]{\small\color{darkslate}Filière Télécommunications \& Électronique}
+\fancyfoot[R]{\small\color{darkslate}\textbf{Page \thepage\ / 4}}
+
+\begin{document}
+
+% --- EN-TÊTE DU DOCUMENT (Compact, sans page de garde séparée) ---
+\begin{center}
+    {\color{navyblue}\LARGE \textbf{CAHIER DES CHARGES PRÉVISIONNEL}}\\[2pt]
+    {\large \textbf{Plateforme MLOps de Détection Temps Réel d'Anomalies de QoS Cellulaire (4G/5G)}}\\[2pt]
+    {\color{darkslate}\normalsize Approche Prospective par Vision par Ordinateur (GASF \& ResNet-18) et Microservice Conteneurisé}\\[3pt]
+    \small \textbf{Auteurs :} [Étudiant 1 : ML \& Vision], [Étudiant 2 : Backend API], [Étudiant 3 : DevOps \& MLOps] \quad$|$\quad \textbf{Encadrante :} [Nom de l'encadrante] \quad$|$\quad \textbf{Année :} 2026--2027
+\end{center}
+\vspace{-4pt}
+\hrule
+\vspace{4pt}
+
+% ==============================================================================
+% 1. CONTEXTE ET PROBLÉMATIQUE
+% ==============================================================================
+\section{Contexte et problématique}
+\textbf{Contexte industriel et opérationnel :} Avec la densification extrême des réseaux cellulaires (LTE-Advanced et 5G NR) et l'explosion des usages multimédias, la Qualité de Service (\textit{QoS}) et la Qualité d'Expérience (\textit{QoE}) constituent les facteurs différentiateurs clés pour les opérateurs de télécommunications. Les stations de base (\textit{eNodeB/gNodeB}) génèrent en continu d'importants volumes d'indicateurs de performance clés (\textit{KPI}) tels que le taux d'occupation des ressources radioélectriques, le débit utilisateur ou la charge d'usagers connectés.
+
+\textbf{Limites des approches existantes :} Historiquement, les Centres d'Opérations Réseau (\textit{NOC}) s'appuient sur des règles de seuillage statiques prédéfinies (ex. règles \texttt{if/else} déclenchées via alarmes SNMP ou compteurs PM). Or, la télémétrie cellulaire présente une dynamique intrinsèquement non stationnaire caractérisée par des \textbf{cycles diurnes prononcés} : un débit moyen de 2~Mbps est normal à 04h00 du matin (faible activité), mais constitue une anomalie critique à 20h00 en heure de pointe. Les règles statiques souffrent donc d'un compromis intenable : soit un taux élevé de faux positifs saturant les opérateurs (\textit{alarm fatigue}), soit une incapacité à détecter les dégradations insidieuses (faux négatifs).
+
+\textbf{Question à laquelle le projet répond :} \textit{Comment concevoir et déployer une chaîne MLOps automatisée capable de transformer des fenêtres temporelles multi-KPI en représentations matricielles spatiales (GASF), classifiées en temps réel par un réseau de neurones convolutif (CNN) et exposées via un microservice conteneurisé performant, tout en garantissant une supériorité mesurable par rapport aux approches tabulaires classiques ?}
+
+% ==============================================================================
+% 2. OBJECTIFS DU PROJET
+% ==============================================================================
+\section{Objectifs du projet}
+\textbf{Objectif général :} Concevoir, évaluer et déployer sous forme d'un microservice conteneurisé prêt pour la production un système d'apprentissage profond capable de détecter automatiquement et en temps réel les anomalies de QoS sur des cellules 4G/5G, sans nécessiter d'intervention humaine sur les seuils.
+
+\textbf{Objectifs spécifiques et indicateurs mesurables de réussite :}
+\begin{enumerate}
+    \item \textbf{OS-1 -- Ingénierie des données et encodage spatial (GASF) :} Structurer la télémétrie en fenêtres glissantes de 4 heures (16 pas de 15~min) et implémenter la projection mathématique en images 3 canaux (RGB) via le \textit{Gramian Angular Summation Field}. \textit{Indicateur de réussite :} Temps de conversion moyen $< 5\text{ ms}$ par fenêtre et zéro valeur NaN générée.
+    \item \textbf{OS-2 -- Modélisation prédictive par Transfer Learning :} Adapter un modèle de vision par ordinateur (ResNet-18) pour la classification binaire (Normal vs Anomalie) avec gestion du déséquilibre de classes. \textit{Indicateur de réussite :} Obtenir sur un ensemble de test disjoint un score $\text{ROC-AUC} \ge 0{,}70$ et un rappel sur la classe anomalie $\ge 65\%$.
+    \item \textbf{OS-3 -- Évaluation comparative contre un modèle de référence (\textit{Baseline}) :} Implémenter et tester un modèle tabulaire standard de référence (\textit{Isolation Forest}) afin de quantifier rigoureusement le gain apporté par la modélisation 2D. \textit{Indicateur de réussite :} Démontrer un gain de F1-score relatif $\ge 15\%$ en faveur de l'approche vision 2D.
+    \item \textbf{OS-4 -- Développement du microservice de prédiction (API REST) :} Exposer le pipeline d'inférence via FastAPI avec validation stricte des schémas d'entrée. \textit{Indicateur de réussite :} Latence d'inférence unitaire sur CPU $< 30\text{ ms}$ au 95\textsuperscript{e} percentile et disponibilité d'une documentation interactive Swagger.
+    \item \textbf{OS-5 -- Industrialisation MLOps et Conteneurisation :} Packager la solution dans un conteneur Docker CPU optimisé et automatiser la validation par un pipeline d'Intégration Continue (CI/CD). \textit{Indicateur de réussite :} Image Docker $< 1\text{ Go}$, pipeline CI GitHub Actions exécutant 100\% des tests unitaires avec succès et validation du probe de santé (\texttt{/health}).
+\end{enumerate}
+
+% ==============================================================================
+% 3. PÉRIMÈTRE DU PROJET
+% ==============================================================================
+\section{Périmètre du projet}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Ce qui est explicitement INCLUS (In-Scope) :}
+\begin{itemize}
+    \item Traitement des 3 KPI clés de la voie descendante (\textit{Downlink}) : saturation radio, débit usager et volume d'équipements connectés.
+    \item Découpage par cellule (\textit{Cell-Holdout}) évitant toute fuite temporelle.
+    \item Encodage GASF vectorisé et classification par réseau convolutif.
+    \item Implémentation et benchmarking d'une baseline tabulaire classique.
+    \item Microservice FastAPI conteneurisé (Docker / Docker Compose).
+    \item Pipeline automatisé de tests et de build CI/CD (GitHub Actions).
+\end{itemize}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Ce qui est explicitement EXCLU (Out-of-Scope) :}
+\begin{itemize}
+    \item Traitement de la voie montante (\textit{Uplink}) et des métriques radio physiques brutes (RSRP, RSRQ, SINR).
+    \item Déploiement en cluster multi-n\oe uds Kubernetes (réservé aux perspectives industrielles).
+    \item Réentraînement continu autonome en ligne (\textit{Online Continual Learning}) face au data drift.
+    \item Remplacement complet des outils de supervision NOC existants.
+    \item Développement d'une interface graphique Web complexe (focus sur l'API backend et les logs).
+\end{itemize}
+\end{minipage}
+
+% ==============================================================================
+% 4. DONNÉES DU PROJET
+% ==============================================================================
+\section{Données du projet}
+\textbf{Origine, nature et licence :} Le projet exploitera le jeu de données public \textit{Anomaly Detection in 4G Cellular Networks}, issu des travaux de recherche de Josep Vidal (Université Polytechnique de Catalogne) et diffusé sur Kaggle sous licence académique libre d'utilisation pour la recherche et le benchmarking algorithmique.
+
+\textbf{Volumétrie et caractéristiques techniques :}
+\begin{itemize}
+    \item \textbf{Taille du corpus :} 36\,904 enregistrements temporels réguliers sans aucune valeur manquante (0\% NaN).
+    \item \textbf{Fréquence et durée :} Échantillonnage tous les quarts d'heure (15~minutes) couvrant 33 stations de base LTE (\textit{CellName}) sur une période continue de 14 jours consécutifs (soit environ 1\,118 relevés par cellule).
+    \item \textbf{Variable cible (\texttt{Unusual}) :} Étiquette binaire indiquant l'état de fonctionnement : $0 = \text{Normal}$ (72{,}4\% des données, 26\,721 échantillons) et $1 = \text{Anomalie}$ (27{,}6\% des données, 10\,183 échantillons). Le ratio de déséquilibre est modéré ($\sim 2{,}6:1$).
+    \item \textbf{Sous-ensemble de KPI retenus pour les canaux RGB :}
+    \begin{itemize}
+        \item \textbf{Canal Rouge (R) -- \texttt{PRBUsageDL} :} Taux d'utilisation des blocs de ressources physiques en voie descendante [0, 77.5\%] (mesure la saturation radio).
+        \item \textbf{Canal Vert (G) -- \texttt{meanThr\_DL} :} Débit moyen utile délivré aux utilisateurs [0, 19.6~Mbps] (mesure la QoS perçue).
+        \item \textbf{Canal Bleu (B) -- \texttt{meanUE\_DL} :} Nombre moyen d'équipements usagers simultanément actifs [0, 3.04] (mesure la charge d'accès).
+    \end{itemize}
+\end{itemize}
+
+% ==============================================================================
+% 5. BESOINS FONCTIONNELS ET NON FONCTIONNELS
+% ==============================================================================
+\section{Besoins fonctionnels et non fonctionnels}
+
+\subsection{Besoins fonctionnels}
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\textwidth}{l p{7.5cm} c p{4.8cm}}
+\toprule
+\textbf{Réf.} & \textbf{Description du besoin fonctionnel} & \textbf{Priorité} & \textbf{Critère de vérification} \\
+\midrule
+\textbf{BF-01} & Reconstitution de séries temporelles ordonnées par antenne et découpage en fenêtres de 16 pas (4h) avec un pas de glissement de 30~min. & Must Have & Vérification de l'intégrité temporelle sur les 33 antennes sans rupture de séquence. \\
+\textbf{BF-02} & Normalisation des 3 KPI dans $[-1, 1]$ et encodage mathématique vectorisé en matrices GASF 2D superposées en tenseur RGB. & Must Have & Tenseurs générés de dimension $(3, 16, 16)$ sans NaN, avec valeurs bornées dans $[-1, 1]$. \\
+\textbf{BF-03} & Classification binaire (Normal vs Anomalie) par un réseau convolutif pré-entraîné (ResNet-18) adapté au domaine télécom. & Must Have & Génération de probabilités $P(\text{Anomalie}) \in [0, 1]$ pour toute fenêtre fournie. \\
+\textbf{BF-04} & Implémentation d'un modèle tabulaire de référence (\textit{Isolation Forest}) entraîné sur les caractéristiques scalaires des mêmes fenêtres. & Must Have & Comparaison chiffrée directe des métriques (ROC-AUC, F1-score) sur le jeu de test. \\
+\textbf{BF-05} & Intégration d'un mécanisme de seuillage de décision paramétrable (seuil par défaut $0{,}50$ vs seuil optimisé $0{,}66$). & Should Have & Possibilité pour l'utilisateur de sélectionner le mode opérationnel dans la requête API. \\
+\textbf{BF-06} & Exposition d'un point d'accès unitaire \texttt{POST /predict} recevant 16 pas de télémétrie et renvoyant le diagnostic en JSON. & Must Have & Réponse HTTP 200 contenant statut, label binaire, niveau de confiance et temps d'exécution. \\
+\textbf{BF-07} & Exposition d'un point d'accès par lots \texttt{POST /predict/batch} permettant d'évaluer simultanément plusieurs antennes. & Should Have & Traitement vectorisé renvoyant un tableau de prédictions sous un format JSON unifié. \\
+\textbf{BF-08} & Endpoint d'état de santé \texttt{GET /health} confirmant la disponibilité du serveur et le chargement effectif des poids en mémoire. & Must Have & Réponse HTTP 200 avec indicateur booléen \texttt{model\_loaded: true} utilisable par Docker. \\
+\textbf{BF-09} & Script autonome de simulation de flux de télémétrie en temps réel pour démonstration opérationnelle. & Should Have & Envoi cadencé de requêtes successives vers l'API avec affichage direct des alertes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{-4pt}
+\subsection{Besoins non fonctionnels}
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\textwidth}{l p{7.5cm} c p{4.8cm}}
+\toprule
+\textbf{Réf.} & \textbf{Description du besoin non fonctionnel} & \textbf{Priorité} & \textbf{Critère de vérification} \\
+\midrule
+\textbf{BNF-01} & \textbf{Performance et Latence :} L'inférence d'une fenêtre unitaire sur CPU doit s'exécuter en un temps négligeable. & Must Have & Temps de réponse total de l'API $\le 30\text{ ms}$ au 95\textsuperscript{e} percentile mesuré par header HTTP dédié. \\
+\textbf{BNF-02} & \textbf{Légèreté de l'image conteneur :} L'image Docker doit être exempte de dépendances GPU lourdes et inutiles. & Must Have & Utilisation exclusive de la roue PyTorch CPU ; taille finale de l'image Docker $< 1\text{ Go}$. \\
+\textbf{BNF-03} & \textbf{Reproductibilité MLOps :} Les hyperparamètres, versions de données et métriques d'apprentissage doivent être tracés. & Should Have & Journalisation centralisée sous MLflow et export des poids au format PyTorch standard. \\
+\textbf{BNF-04} & \textbf{Portabilité et Isolation :} L'application doit pouvoir s'exécuter de manière identique sur tout environnement hôte. & Must Have & Déploiement opérationnel en une commande (\texttt{docker-compose up}) sous Linux, macOS et Windows. \\
+\textbf{BNF-05} & \textbf{Robustesse et Validation des entrées :} L'API doit rejeter toute requête invalide avant d'interroger le modèle. & Must Have & Contrôle par schémas Pydantic avec retour HTTP 422 documenté pour fenêtres $\ne 16$ pas. \\
+\textbf{BNF-06} & \textbf{Qualité de code et Intégration Continue :} Tout commit doit être vérifié automatiquement par des tests unitaires. & Must Have & Pipeline GitHub Actions exécutant la suite Pytest avec 100\% de succès avant acceptation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 6. MÉTHODOLOGIE ET PROTOCOLE D'ÉVALUATION
+% ==============================================================================
+\section{Méthodologie et protocole d'évaluation}
+
+\textbf{1. Approche méthodologique en 4 phases :}
+\begin{itemize}
+    \item \textit{Phase A -- Préparation et Découpage spatial sans fuite :} Reconstitution chronologique par antenne et normalisation $[-1, 1]$.
+    \item \textit{Phase B -- Encodage matriciel GASF :} Conversion des fenêtres glissantes en représentations tensorielles 2D 3 canaux.
+    \item \textit{Phase C -- Entraînement et Benchmarking :} Entraînement de ResNet-18 avec fonction de coût pondérée et entraînement parallèle du modèle de référence (\textit{Baseline}).
+    \item \textit{Phase D -- Intégration logicielle et Déploiement :} Encapsulation dans FastAPI, conteneurisation Docker et validation CI/CD.
+\end{itemize}
+
+\textbf{2. Protocole de partitionnement strict (\textit{Cell-Holdout Split}) :} Pour garantir la validité scientifique des résultats et interdire tout phénomène de fuite temporelle (\textit{data leakage}) induit par le chevauchement des fenêtres glissantes, le découpage sera réalisé \textbf{par station de base} et non par tirage aléatoire des lignes :
+\begin{itemize}
+    \item \textbf{Ensemble d'entraînement (\textit{Train}) :} 23 cellules ($\sim 70\%$ des données) pour ajuster les scalers et les poids neuronaux.
+    \item \textbf{Ensemble de validation (\textit{Validation}) :} 5 cellules ($\sim 15\%$ des données) pour régler les hyperparamètres et choisir le meilleur checkpoint.
+    \item \textbf{Ensemble de test (\textit{Test Holdout}) :} 5 cellules ($\sim 15\%$ des données) totalement inédites, réservées à l'évaluation finale.
+\end{itemize}
+
+\textbf{3. Modèle de référence (\textit{Baseline}) pour comparaison :} Pour quantifier rigoureusement l'apport de l'encodage spatial 2D, nous prévoyons de concevoir une baseline tabulaire classique basée sur l'algorithme \textbf{Isolation Forest} (associé à une version supervisée \textbf{Random Forest}). Ce modèle recevra en entrée les descripteurs statistiques globaux calculés sur la même fenêtre de 16 pas (moyenne, écart-type, minimum, maximum et pente de régression de chaque KPI).
+
+\textbf{4. Métriques de performance prévues :}
+\begin{itemize}
+    \item \textbf{ROC-AUC \& PR-AUC :} Évaluation de la capacité discriminante globale indépendamment du seuil de décision.
+    \item \textbf{Rappel Anomalie ($\text{Recall} = \frac{TP}{TP+FN}$) :} Métrique prioritaire en télécoms afin de minimiser les pannes non signalées.
+    \item \textbf{Précision ($\text{Precision} = \frac{TP}{TP+FP}$) \& F1-Score :} Arbitrage crucial afin de limiter les interventions inutiles au NOC.
+\end{itemize}
+
+% ==============================================================================
+% 7. ARCHITECTURE ET CHOIX TECHNOLOGIQUES PRÉVISIONNELS
+% ==============================================================================
+\section{Architecture et choix technologiques prévisionnels}
+
+\subsection{Schéma d'architecture prévisionnel}
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.4cm,
+    block/.style={rectangle, draw=navyblue, fill=lightgray, thick, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=3pt},
+    arrow/.style={-{Latex[scale=0.8]}, thick, color=navyblue}
+]
+    \node[block, text width=2.4cm] (telemetry) {Télémétrie 4G/5G\\(16 pas $\times$ 3 KPI)};
+    \node[block, right=of telemetry, text width=2.6cm] (gasf) {Module GASF\\(3 canaux RGB $16\times16$)};
+    \node[block, right=of gasf, text width=2.8cm] (model) {Modèle Prédictif\\ResNet-18 / Baseline};
+    \node[block, right=of model, text width=2.6cm] (api) {FastAPI (Uvicorn)\\Endpoints REST \& Pydantic};
+    \node[block, right=of api, text width=2.2cm] (docker) {Conteneur Docker\\CI/CD GitHub Actions};
+
+    \draw[arrow] (telemetry) -- (gasf);
+    \draw[arrow] (gasf) -- (model);
+    \draw[arrow] (model) -- (api);
+    \draw[arrow] (api) -- (docker);
+\end{tikzpicture}
+\end{center}
+
+\vspace{-4pt}
+\subsection{Justification des choix technologiques prévisionnels}
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\textwidth}{l p{3.2cm} p{8.6cm}}
+\toprule
+\textbf{Composant} & \textbf{Technologie retenue} & \textbf{Justification technique prévisionnelle} \\
+\midrule
+\textbf{Langage} & Python 3.10 & Standard universel pour l'écosystème IA et excellente stabilité sur conteneurs Linux Debian slim. \\
+\textbf{Deep Learning} & PyTorch \& Torchvision & Flexibilité tensorielle, gestion optimisée du Transfer Learning et inférence CPU ultra-rapide. \\
+\textbf{Prétraitement} & Scikit-Learn \& NumPy & Calcul mathématique vectorisé, gestion de l'artefact \texttt{scaler.joblib} et algorithme de baseline. \\
+\textbf{Backend d'exposition} & FastAPI \& Uvicorn & Architecture asynchrone ultra-performante (ASGI), sérialisation typée et documentation OpenAPI native. \\
+\textbf{Validation données} & Pydantic v2 & Typage strict à la frontière de l'API et rejet immédiat des requêtes malformées (sécurité défensive). \\
+\textbf{Conteneurisation} & Docker \& Compose & Environnement d'exécution isolé, léger ($< 1\text{ Go}$) et reproductible sur toute infrastructure sans dépendance CUDA. \\
+\textbf{Intégration Continue} & GitHub Actions & Automatisation des tests de non-régression et vérification de la santé du conteneur à chaque commit. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 8. ORGANISATION DE L'ÉQUIPE ET PLANNING PRÉVISIONNEL
+% ==============================================================================
+\section{Organisation de l'équipe et planning prévisionnel}
+
+\subsection{Répartition des rôles et responsabilités}
+\begin{itemize}
+    \item \textbf{Membre 1 -- Ingénieur Data Science \& Vision par Ordinateur :} Responsable de l'analyse exploratoire (EDA), de la stratégie de découpage spatial, de l'implémentation du transformateur GASF, de l'entraînement de ResNet-18 et de la baseline comparative.
+    \item \textbf{Membre 2 -- Ingénieur Backend \& API REST :} Responsable de la conception de l'architecture microservice sous FastAPI, de la validation des données avec Pydantic, de la gestion des erreurs HTTP et du simulateur de streaming de télémétrie.
+    \item \textbf{Membre 3 -- Ingénieur DevOps \& MLOps :} Responsable de la conteneurisation Dockerfile CPU optimisée, de l'orchestration Docker Compose, du pipeline d'Intégration Continue GitHub Actions, des tests unitaires et de la documentation d'exploitation.
+\end{itemize}
+
+\subsection{Planning prévisionnel par phases et jalons}
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\textwidth}{l c p{8.2cm} l}
+\toprule
+\textbf{Phase} & \textbf{Durée} & \textbf{Objectifs et activités principales} & \textbf{Livrable attendu / Jalon} \\
+\midrule
+\textbf{Phase 1} & J1 -- J3 & Analyse du dataset, EDA multi-KPI et découpage spatial sans fuite temporelle. & Rapport EDA \& Scaler validé \\
+\textbf{Phase 2} & J4 -- J6 & Implémentation du générateur matriciel GASF et génération du corpus d'images. & Pipeline GASF fonctionnel \\
+\textbf{Phase 3} & J7 -- J10 & Entraînement de ResNet-18 avec pondération de perte et entraînement de la baseline. & Poids \texttt{.pt} \& Rapport comparatif \\
+\textbf{Phase 4} & J11 -- J13 & Implémentation du serveur FastAPI, endpoints unitaires/lots et simulateur de flux. & API documentée Swagger \\
+\textbf{Phase 5} & J14 -- J17 & Conteneurisation Docker CPU, pipeline CI/CD GitHub Actions et suite Pytest. & Conteneur validé \& CI au vert \\
+\textbf{Phase 6} & J18 -- J21 & Tests d'intégration de bout en bout, rédaction du rapport final et soutenance. & Rapport final \& Présentation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 9. RISQUES ET MITIGATIONS
+% ==============================================================================
+\section{Risques et mitigations}
+\begin{enumerate}
+    \item \textbf{Risque 1 -- Fuite de données temporelle (\textit{Data Leakage}) :} Le chevauchement des fenêtres glissantes de 4h peut fausser l'évaluation si les données sont mélangées aléatoirement. \textit{Mitigation :} Partitionnement rigoureux au niveau antenne (\textit{Cell-Holdout Split}), interdisant qu'une antenne de test apparaisse dans le train.
+    \item \textbf{Risque 2 -- Déséquilibre de classes (27\% d'anomalies) :} Le modèle pourrait converger vers la prédiction systématique de la classe majoritaire normale. \textit{Mitigation :} Introduction d'une pénalité inverse dans la fonction de perte (\textit{Class-Weighted CrossEntropy}) et réglage fin du seuil de décision.
+    \item \textbf{Risque 3 -- Latence d'inférence incompatible avec le temps réel :} L'évaluation d'un réseau profond sur CPU pourrait dépasser les contraintes réseau. \textit{Mitigation :} Utilisation de ResNet-18 (modèle compact de 11.7M paramètres) et implémentation du pattern logiciel \textit{Singleton} chargeant le modèle une seule fois en mémoire au démarrage.
+    \item \textbf{Risque 4 -- Disparités d'environnements et erreurs de dépendances :} Difficultés de déploiement entre les machines des membres de l'équipe et le jury. \textit{Mitigation :} Utilisation obligatoire du conteneur Docker standardisé et validation systématique de tout commit sur un runner GitHub Actions vierge.
+\end{enumerate}
+
+% ==============================================================================
+% 10. LIVRABLES ET CRITÈRES D'ACCEPTATION
+% ==============================================================================
+\section{Livrables et critères d'acceptation}
+\begin{table}[h!]
+\centering\small
+\begin{tabularx}{\textwidth}{l p{5.5cm} p{7.5cm}}
+\toprule
+\textbf{Catégorie} & \textbf{Livrable attendu} & \textbf{Critère d'acceptation mesurable} \\
+\midrule
+\textbf{Code source} & Dépôt GitHub public structuré & Code modulaire respectant PEP8, structuré en packages (\texttt{ml/}, \texttt{api/}, \texttt{docker/}). \\
+\textbf{Modèles \& Données} & Pipeline GASF, poids et baseline & Fichier de poids \texttt{best\_resnet18.pt}, \texttt{scaler.joblib} et script de baseline Isolation Forest. \\
+\textbf{Microservice API} & Serveur FastAPI conteneurisé & Endpoints \texttt{/predict} et \texttt{/health} fonctionnels, validation Pydantic (HTTP 422 en cas d'erreur). \\
+\textbf{Déploiement} & Dockerfile \& Docker Compose & Build sans erreur, taille $< 1\text{ Go}$, démarrage automatique par \texttt{docker-compose up}. \\
+\textbf{Assurance Qualité} & Suite de tests \& CI/CD & Suite de tests Pytest couvrant les endpoints et le modèle ; workflow GitHub Actions 100\% vert. \\
+\textbf{Documentation} & Documentation d'architecture \& Rapport & Swagger UI accessible sur \texttt{/docs}, guides de déploiement Markdown et rapport final d'ingénierie. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 11. LES RÉFÉRENCES
+% ==============================================================================
+\section{Les références}
+\begin{enumerate}[label={[\arabic*]}]
+    \item Z. Wang et T. Oates, « Encoding time series as images for visual inspection and classification using tiled convolutional neural networks », dans \textit{Workshops at the Twenty-Ninth AAAI Conference on Artificial Intelligence}, 2015.
+    \item K. He, X. Zhang, S. Ren et J. Sun, « Deep residual learning for image recognition », dans \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016, p. 770--778.
+    \item J. Vidal, « Anomaly Detection in 4G Cellular Networks », \textit{Kaggle Competition Dataset}, Universitat Politècnica de Catalunya (UPC), 2021.
+    \item F. T. Liu, K. M. Ting et Z.-H. Zhou, « Isolation Forest », dans \textit{Eighth IEEE International Conference on Data Mining (ICDM)}, 2008, p. 413--422.
+    \item ETSI, « Zero-touch network and Service Management (ZSM); Reference Architecture », \textit{ETSI GS ZSM 002 V1.1.1}, European Telecommunications Standards Institute, 2019.
+\end{enumerate}
+
+\end{document}
