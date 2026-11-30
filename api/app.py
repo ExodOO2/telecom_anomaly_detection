@@ -11,6 +11,7 @@ Production-grade REST microservice providing:
 - Structured CORS, latency measurement, and health monitoring
 """
 
+import json
 import sys
 import time
 from contextlib import asynccontextmanager
@@ -21,9 +22,62 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.append(str(PROJECT_ROOT))
 
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+WEB_DIR = PROJECT_ROOT / "web"
+
+# Strict allowlist of visual PNG artifacts exposed over HTTP (never exposes .pt or .joblib)
+ALLOWED_PLOT_FILES = {
+    "eval_gradcam_sample.png": {
+        "category": "evaluation",
+        "title": "Grad-CAM Saliency Overlays",
+        "caption": "ResNet-18 Layer 4 activation heatmaps over 3-channel GASF test anomalies.",
+    },
+    "eval_roc_pr_curves.png": {
+        "category": "evaluation",
+        "title": "ROC-AUC & Precision-Recall Curves",
+        "caption": "Holdout 5-tower curves achieving ROC-AUC 0.7243 and PR-AUC 0.5367.",
+    },
+    "eval_threshold_tuning.png": {
+        "category": "evaluation",
+        "title": "Decision Threshold Sweep (0.05–0.95)",
+        "caption": "Precision, Recall, and F1 trade-off identifying optimal operating point T* = 0.66.",
+    },
+    "eval_confusion_matrix.png": {
+        "category": "evaluation",
+        "title": "Holdout Test Confusion Matrix",
+        "caption": "2,770 unseen test windows across 5 holdout base stations at T = 0.50.",
+    },
+    "gaf_sample_visualization.png": {
+        "category": "evaluation",
+        "title": "3-Channel GASF Sample Anatomy",
+        "caption": "Decomposition of Red (PRB), Green (Throughput), Blue (Users) into RGB composite.",
+    },
+    "eda_diurnal_traffic.png": {
+        "category": "eda",
+        "title": "24-Hour Diurnal Traffic Cycle",
+        "caption": "96 daily 15-minute timestamps showing 04:00 AM trough vs 20:00 PM peak demand.",
+    },
+    "eda_correlation_matrix.png": {
+        "category": "eda",
+        "title": "14-KPI Correlation Matrix",
+        "caption": "Multicollinearity inspection justifying removal of redundant peak counters.",
+    },
+    "eda_distributions.png": {
+        "category": "eda",
+        "title": "KPI Distributions (Normal vs Anomaly)",
+        "caption": "Range overlap across PRBUsageDL, meanThr_DL, and meanUE_DL.",
+    },
+    "eda_feature_importance.png": {
+        "category": "eda",
+        "title": "Feature Correlation with Unusual",
+        "caption": "Ranked association with cellular anomaly events across downlink vs uplink KPIs.",
+    },
+}
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.schemas import (
     BatchPredictRequest,
@@ -32,7 +86,13 @@ from api.schemas import (
     PredictRequest,
     PredictResponse,
 )
-from ml.inference import load_artifacts, predict_window
+from ml.inference import (
+    KPIS,
+    SAMPLE_ANOMALY_WINDOW,
+    SAMPLE_NORMAL_WINDOW,
+    load_artifacts,
+    predict_window,
+)
 
 
 @asynccontextmanager
@@ -84,6 +144,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Process-Time-Ms"],
 )
 
 
@@ -123,6 +184,7 @@ def root():
         "owner": "Person 2 (Backend Developer)",
         "docs_url": "/docs",
         "health_url": "/health",
+        "ui_url": "/ui/",
         "status": "online",
     }
 
@@ -216,3 +278,76 @@ def predict_batch(batch_request: BatchPredictRequest):
         )
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Batch error: {str(e)}")
+
+
+# ---------------------------------------------------------------------------
+# Web Dashboard Read-Only Data & Allowlisted Plot Endpoints
+# ---------------------------------------------------------------------------
+
+def _load_json_artifact(filename: str):
+    """Safely loads a JSON artifact file from artifacts/ if present."""
+    path = ARTIFACTS_DIR / filename
+    if not path.exists():
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.get("/api/dashboard-data", tags=["Dashboard"])
+def get_dashboard_data():
+    """
+    Read-only endpoint serving real EDA summaries, holdout test metrics,
+    training summary, fitted MinMaxScaler bounds (for exact browser-side GASF parity),
+    and the allowlisted plot catalog for the /ui telemetry workstation.
+    """
+    _, scaler, device, _ = load_artifacts()
+
+    scaler_meta = {
+        "kpis": KPIS,
+        "data_min": [round(float(v), 6) for v in scaler.data_min_],
+        "data_max": [round(float(v), 6) for v in scaler.data_max_],
+        "feature_range": [float(scaler.feature_range[0]), float(scaler.feature_range[1])],
+    }
+
+    plots_catalog = []
+    for fname, meta in ALLOWED_PLOT_FILES.items():
+        if (ARTIFACTS_DIR / fname).exists():
+            plots_catalog.append({
+                "filename": fname,
+                "url": f"/api/plots/{fname}",
+                **meta,
+            })
+
+    return {
+        "device": str(device),
+        "eda": _load_json_artifact("eda_summary.json"),
+        "test_metrics": _load_json_artifact("test_metrics.json"),
+        "training_summary": _load_json_artifact("training_summary.json"),
+        "scaler": scaler_meta,
+        "reference_samples": {
+            "normal": SAMPLE_NORMAL_WINDOW,
+            "anomaly": SAMPLE_ANOMALY_WINDOW,
+        },
+        "plots": plots_catalog,
+    }
+
+
+@app.get("/api/plots/{filename}", tags=["Dashboard"])
+def get_plot_artifact(filename: str):
+    """
+    Serves strictly allowlisted PNG visualization plates from artifacts/.
+    Model weights (.pt), scalers (.joblib), and arbitrary paths are always rejected.
+    """
+    if filename not in ALLOWED_PLOT_FILES:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plot artifact not found.")
+
+    plot_path = ARTIFACTS_DIR / filename
+    if not plot_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plot file missing on disk.")
+
+    return FileResponse(path=str(plot_path), media_type="image/png")
+
+
+# Mount the zero-build Web UI at /ui if present (keeps GET / JSON intact)
+if WEB_DIR.exists():
+    app.mount("/ui", StaticFiles(directory=str(WEB_DIR), html=True), name="ui")

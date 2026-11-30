@@ -24,6 +24,7 @@ RUN pip install --no-cache-dir -r requirements-api.txt
 COPY ml/ ./ml/
 COPY api/ ./api/
 COPY artifacts/ ./artifacts/
+COPY web/ ./web/
 
 # Expose FastAPI port
 EXPOSE 8000

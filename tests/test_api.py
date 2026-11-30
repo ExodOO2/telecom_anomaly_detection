@@ -320,3 +320,40 @@ class TestPerformanceSLA:
         latency = data["inference_time_ms"]
         # ResNet-18 forward pass on modern CPU typically runs in 30-90ms
         assert latency < 250.0, f"Inference latency {latency}ms exceeds SLA limit!"
+
+
+# ---------------------------------------------------------------------------
+# 6. Web Dashboard & Read-Only Artifact Endpoint Smoke Tests
+# ---------------------------------------------------------------------------
+class TestWebDashboardEndpoints:
+    """Verifies the zero-build /ui workstation and strict artifact allowlist."""
+
+    def test_ui_static_index_loads(self, client: TestClient):
+        """GET /ui/ should serve the Matte Dark Graphite web workstation HTML."""
+        response = client.get("/ui/")
+        assert response.status_code == 200
+        assert "text/html" in response.headers.get("content-type", "")
+        assert "TELECOM QoS" in response.text
+        assert "start-exploring-btn" in response.text
+
+    def test_dashboard_data_endpoint(self, client: TestClient):
+        """GET /api/dashboard-data should return real EDA, test metrics, scaler bounds, and holdout pool."""
+        response = client.get("/api/dashboard-data")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert data["eda"]["dataset_overview"]["total_rows"] == 36904
+        assert data["test_metrics"]["roc_auc_score"] == 0.7243
+        assert len(data["scaler"]["data_max"]) == 3
+        assert len(data["eda"]["holdout_presets"]["test_window_pool"]) == 160
+        assert len(data["plots"]) == 9
+
+    def test_plot_endpoint_allowlist_and_security(self, client: TestClient):
+        """GET /api/plots/{filename} serves allowlisted PNGs and blocks model weights/scalers."""
+        ok_resp = client.get("/api/plots/eval_gradcam_sample.png")
+        assert ok_resp.status_code == 200
+        assert ok_resp.headers.get("content-type") == "image/png"
+
+        for blocked in ["best_resnet18.pt", "scaler.joblib", "training_summary.json"]:
+            bad_resp = client.get(f"/api/plots/{blocked}")
+            assert bad_resp.status_code == 404

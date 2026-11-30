@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>TELECOM QoS / MONITEUR GASF — Détection d'Anomalies 4G LTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="state-landing">
+  <!-- =================================================================== -->
+  <!-- ENTRY GATE: FULL-VIEWPORT MATTE DARK GRAPHITE LANDING SCREEN        -->
+  <!-- =================================================================== -->
+  <section id="landing-gate" class="landing-gate" aria-label="Platform Entry">
+    <canvas id="landing-bg-canvas" class="landing-bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="landing-inner">
+      <div class="landing-meta-bar">
+        <span class="micro-label">OPÉRATIONS RÉSEAU 4G LTE · COMPUTER VISION MLOPS</span>
+        <span class="status-pill" id="landing-health-pill">
+          <span class="status-dot is-loading" id="landing-status-dot"></span>
+          <span id="landing-status-text">CONNEXION</span>
+        </span>
+      </div>
+
+      <div class="landing-core">
+        <p class="landing-kicker mono">TÉLÉMÉTRIE STATIONS DE BASE · GASF 3 CANAUX · RESNET-18</p>
+        <h1 class="landing-title">TELECOM QoS<br />DÉTECTION D'ANOMALIES</h1>
+        <p class="landing-lead">
+          Transformation de fenêtres télémétriques multi-KPI de 4 heures en images Gramian Angular
+          Summation Field (GASF) à 3 canaux pour la détection de pannes en temps réel sur des antennes inédites.
+        </p>
+
+        <div class="landing-actions">
+          <button id="start-exploring-btn" class="btn-primary-gate" type="button">
+            <span>EXPLORER LA PLATEFORME</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+          <span class="landing-hint mono">APPUYEZ SUR ENTRÉE OU CLIQUEZ POUR LANCER LA CONSOLE</span>
+        </div>
+      </div>
+
+      <div class="landing-spec-grid" aria-label="Spécifications de la Plateforme">
+        <div class="spec-cell">
+          <span class="micro-label">JEU DE DONNÉES RÉEL</span>
+          <span class="spec-value mono" id="gate-spec-rows">36,904</span>
+          <span class="spec-sub">PAS DE 15 MIN · 33 ANTENNES</span>
+        </div>
+        <div class="spec-cell">
+          <span class="micro-label">SPLIT ZÉRO FUITE</span>
+          <span class="spec-value mono" id="gate-spec-split">23 / 5 / 5</span>
+          <span class="spec-sub">CELL-HOLDOUT PAR ANTENNE</span>
+        </div>
+        <div class="spec-cell">
+          <span class="micro-label">ROC-AUC HOLDOUT</span>
+          <span class="spec-value mono" id="gate-spec-auc">0.7243</span>
+          <span class="spec-sub">70.71% RAPPEL D'ANOMALIES</span>
+        </div>
+        <div class="spec-cell">
+          <span class="micro-label">MOTEUR D'INFÉRENCE</span>
+          <span class="spec-value mono" id="gate-spec-engine">RESNET-18</span>
+          <span class="spec-sub">FASTAPI · DOCKER CPU/GPU</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- MAIN WORKSTATION: PERSISTENT TOP BAR + 6 SUB-DASHBOARDS             -->
+  <!-- =================================================================== -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="topbar" role="banner">
+      <button id="brand-home-btn" class="topbar-brand" type="button" title="Telecom QoS / Moniteur GASF — Retour à l'écran d'accueil">
+        TELECOM QOS
+      </button>
+
+      <nav class="topbar-tabs" role="tablist" aria-label="Sous-tableaux de bord">
+        <button class="tab-btn is-active" role="tab" id="tab-network" aria-selected="true" aria-controls="panel-network" data-view="network" type="button">
+          <span class="tab-num mono">1</span>
+          <span>RÉSEAU &amp; SIGNAL</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-eda" aria-selected="false" aria-controls="panel-eda" data-view="eda" type="button">
+          <span class="tab-num mono">2</span>
+          <span>DONNÉES &amp; EDA</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-gasf" aria-selected="false" aria-controls="panel-gasf" data-view="gasf" type="button">
+          <span class="tab-num mono">3</span>
+          <span>LABO GASF</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" data-view="live" type="button">
+          <span class="tab-num mono">4</span>
+          <span>TEMPS RÉEL</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-batch" aria-selected="false" aria-controls="panel-batch" data-view="batch" type="button">
+          <span class="tab-num mono">5</span>
+          <span>MULTI-ANTENNES</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" data-view="evidence" type="button">
+          <span class="tab-num mono">6</span>
+          <span>PREUVES IA</span>
+        </button>
+      </nav>
+
+      <div class="topbar-telemetry" aria-label="État du système">
+        <span class="telemetry-item">
+          <span class="status-dot is-loading" id="top-status-dot"></span>
+          <span id="top-status-text">VÉRIF.</span>
+        </span>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <span class="telemetry-item muted" id="top-model-name">RESNET-18</span>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <span class="telemetry-item mono" id="top-latency">-- ms</span>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <a class="topbar-link" href="/docs" target="_blank" rel="noopener noreferrer">DOCS API</a>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <!-- 1 RÉSEAU & SIGNAL -->
+      <section id="panel-network" class="view-panel is-active" role="tabpanel" aria-labelledby="tab-network" data-view-panel="network">
+        <div class="placeholder-well">
+          <span class="micro-label">1 RÉSEAU &amp; SIGNAL — CHARGEMENT</span>
+          <p class="mono muted">Initialisation du simulateur interactif d'antenne 4G LTE...</p>
+        </div>
+      </section>
+
+      <!-- 2 DONNÉES & EDA -->
+      <section id="panel-eda" class="view-panel" role="tabpanel" aria-labelledby="tab-eda" data-view-panel="eda" hidden>
+        <div class="placeholder-well">
+          <span class="micro-label">2 DONNÉES &amp; EDA — CHARGEMENT</span>
+          <p class="mono muted">Chargement des statistiques exploratoires...</p>
+        </div>
+      </section>
+
+      <!-- 3 LABO GASF -->
+      <section id="panel-gasf" class="view-panel" role="tabpanel" aria-labelledby="tab-gasf" data-view-panel="gasf" hidden>
+        <div class="placeholder-well">
+          <span class="micro-label">3 LABO GASF — CHARGEMENT</span>
+          <p class="mono muted">Chargement du pipeline mathématique GASF...</p>
+        </div>
+      </section>
+
+      <!-- 4 TEMPS RÉEL -->
+      <section id="panel-live" class="view-panel" role="tabpanel" aria-labelledby="tab-live" data-view-panel="live" hidden>
+        <div class="placeholder-well">
+          <span class="micro-label">4 TEMPS RÉEL — CHARGEMENT</span>
+          <p class="mono muted">Chargement de l'oscilloscope temps réel...</p>
+        </div>
+      </section>
+
+      <!-- 5 MULTI-ANTENNES -->
+      <section id="panel-batch" class="view-panel" role="tabpanel" aria-labelledby="tab-batch" data-view-panel="batch" hidden>
+        <div class="placeholder-well">
+          <span class="micro-label">5 MULTI-ANTENNES — CHARGEMENT</span>
+          <p class="mono muted">Chargement de l'audit multi-antennes...</p>
+        </div>
+      </section>
+
+      <!-- 6 PREUVES IA -->
+      <section id="panel-evidence" class="view-panel" role="tabpanel" aria-labelledby="tab-evidence" data-view-panel="evidence" hidden>
+        <div class="placeholder-well">
+          <span class="micro-label">6 PREUVES IA — CHARGEMENT</span>
+          <p class="mono muted">Chargement des métriques Holdout et cartes Grad-CAM...</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native HTML5 Modal Dialog for High-Res Plate Zoom / Raw JSON Inspection -->
+  <dialog id="modal-dialog" class="instrument-dialog" aria-labelledby="modal-title">
+    <div class="dialog-header">
+      <span id="modal-title" class="micro-label">INSPECTEUR</span>
+      <button id="modal-close-btn" class="btn-outline btn-xs mono" type="button">ÉCHAP / FERMER</button>
+    </div>
+    <div id="modal-body" class="dialog-body"></div>
+  </dialog>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
